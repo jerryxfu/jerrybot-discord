@@ -7,8 +7,8 @@ const THINKING_SHOWN_MS = 5_000; // shorter thinking isn't worth a line
 /**
  * The footer lines for a turn, or null if there's nothing to show:
  *   -# thought for 14s
- *   -# 💡 Haiku 5.5 asked Opus 5.5 for advice (2)
- *   -# Haiku 5.5 context 210K/400K (53%) ||$1.60/$3.00||
+ *   -# 💡 Sonnet 5.6 asked Opus 5.6 for advice (2)
+ *   -# Sonnet 5.6 context 160K/300K (53%) ||$1.60/$3.00||
  */
 export function turnFooter(
     thinkingMs: number,
@@ -53,7 +53,7 @@ export function sleepMessage(
     return lines.join("\n");
 }
 
-/** "claude-haiku-5-5" -> "Haiku 5.5" */
+/** "claude-sonnet-5-6" -> "Sonnet 5.6" */
 export function modelName(id: string): string {
     const [family = id, ...version] = id.replace(/^claude-/, "").split("-");
     return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${version.join(".")}`.trim();

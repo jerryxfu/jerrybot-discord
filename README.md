@@ -53,15 +53,16 @@ row that weren't for it (none answered, none mentioning it), or on `@Claude slee
   with the channel's recent messages as context, like forking. It works even while the channel
   has its own conversation going. Replies there can be longer; in a channel Claude keeps them short.
   Keywords combine: `@Claude thread escalate ...`.
-- Regular conversations (✅) run on Claude Haiku 5.5, which consults a Claude Opus 5.5 advisor for
-  anything that needs planning. Escalated conversations run on Claude Sonnet 5.5 at xhigh effort, with
-  the same advisor. Start one with `@Claude escalate ...` (🔥), or escalate a running conversation
-  the same way: it moves to a new Sonnet session that gets everything said so far (but not the old
-  sandbox), and the bot posts `-# ✅ Switched to Sonnet 5.5`. A bare `@Claude escalate` (nothing else in
-  the message) isn't passed on: Sonnet picks up the latest request instead. Haiku can also escalate by itself
-  (the `escalate` tool) when a task needs it. `ultrathink` works as an alias of `escalate`; in a
+- Regular conversations (✅) run on Claude Sonnet 5.6 at low effort. Escalated conversations run on
+  Claude Opus 5.6 at medium effort. Both can ask a Claude Opus 5.6 advisor for a second opinion (💡 in the
+  footer), but the prompt keeps that very rare. Start an escalated one with `@Claude escalate ...` (🔥), or escalate a running conversation
+  the same way: it moves to a new Opus session that gets everything said so far (but not the old
+  sandbox), and the bot posts `-# ✅ Switched to Opus 5.6`. A bare `@Claude escalate` (nothing else in
+  the message) isn't passed on: Opus picks up the latest request instead. Sonnet can also escalate by itself
+  (the `escalate` tool), but only when someone asks for the stronger model, when it's still stuck after two
+  tries, or when the task is clearly big from the start. `ultrathink` works as an alias of `escalate`; in a
   conversation that's already escalated, it only asks Claude to think harder (👍).
-- Limits per conversation: 400K context / $3 regular, 500K / $8 escalated (a fresh budget when
+- Limits per conversation: 300K context / $3 regular, 350K / $8 escalated (a fresh budget when
   it escalates partway through; the footer and sleep message then show only the escalated session's
   spend). Once a conversation
   passes 50% of its context limit, replies show a usage line with the model, context and cost.
@@ -119,8 +120,8 @@ with the full transcript and its cost.
 6. **Register commands.** `pnpm deploy_l` (this server) or `pnpm deploy_g` (everywhere).
 7. **Test locally.** `pm2 stop jerrybot-discord` so the server copy doesn't answer too, then `pnpm dev`:
    - `@Claude hey` → ✅, typing, a reply. A follow-up without the mention should still get answered.
-   - `@Claude escalate ...` in another channel → 🔥, and Sonnet 5.5 answering (check the Console).
-   - `@Claude escalate ...` in a running Haiku conversation → 🔥, `-# ✅ Switched to Sonnet 5.5`, and
+   - `@Claude escalate ...` in another channel → 🔥, and Opus 5.6 answering (check the Console).
+   - `@Claude escalate ...` in a running Sonnet conversation → 🔥, `-# ✅ Switched to Opus 5.6`, and
      an answer that knows what was said before.
    - Wait 5 minutes → `-# Claude is going to sleep 😴... · mention me within 1h to pick this back up ||$0.04/$98.00||`.
      Mention it again → 🔁, and it remembers what was said.

@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "description": "A Discord bot, rewritten in TypeScript on discord.js v14.",
     "type": "module",
-    "packageManager": "pnpm@11.7.0",
+    "packageManager": "pnpm@12.21.0",
     "scripts": {
         "start": "tsx --env-file=.env src/index.ts",
         "dev": "tsx watch --clear-screen=false --env-file=.env src/index.ts",

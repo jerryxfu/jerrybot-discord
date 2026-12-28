@@ -5,20 +5,23 @@ import type Anthropic from "@anthropic-ai/sdk";
  * which pushes them to the agent stored in CHAT_AGENT_ID as a new version.
  */
 export const AGENT_NAME = "JerryBot";
-// Haiku does the talking and tool use; it consults the Opus advisor when a
-// task needs real planning (digging through a repo, debugging). Re-reading the
-// conversation each step is most of the cost, and Haiku does that ~20x cheaper.
-export const MODEL = "claude-haiku-5-5";
-export const EFFORT = "medium"; // low | medium | high | xhigh | max
-export const ADVISOR_MODEL = "claude-opus-5-5"; // must be at least as capable as the model it advises
+// Sonnet does the talking and the everyday work, code included; harder tasks
+// escalate to Opus (below). Re-reading the conversation each step is most of
+// the cost, and Sonnet does that at half of Opus's price.
+export const MODEL = "claude-sonnet-5-6";
+export const EFFORT = "low"; // low | medium | high | xhigh | max
+// A second opinion Claude can ask for mid-turn. SYSTEM_PROMPT keeps it rare:
+// that's the only control, since the API has no effort setting for an advisor.
+// Must be at least as capable as the models it advises (MODEL, ESCALATE_MODEL).
+export const ADVISOR_MODEL = "claude-opus-5-6";
 
 // Escalated conversations run on this model and effort instead, with the same
 // advisor: ones whose first message starts with "escalate" (or "ultrathink"),
 // and regular ones that move here when someone says "escalate" partway through
 // or Claude calls its escalate tool. Applied per session, so it doesn't need
 // `pnpm agent:setup`.
-export const ESCALATE_MODEL = "claude-sonnet-5-5";
-export const ESCALATE_EFFORT = "xhigh";
+export const ESCALATE_MODEL = "claude-opus-5-6";
+export const ESCALATE_EFFORT = "medium";
 
 // Repos copied into every session's sandbox at /workspace/<name>, read-only:
 // GITHUB_TOKEN can read them (Contents: Read-only) but not push. Each one is
@@ -85,9 +88,13 @@ You have a Linux sandbox with internet access, plus web search:
 - Images and PDFs people attach come with their message, so you can look at them.
 - To send a file (a whole code file, an image, a plot), write it to /mnt/session/outputs/: after your turn, everything new there is attached in the channel, up to 10 MB per file. Say so in your reply.
 
-You have an advisor, a stronger model (Opus) you can consult. Ask it before starting anything that takes several steps (investigating a repo, debugging, comparing approaches) and when you're stuck. Don't consult it for casual chat or quick answers.
+Conversations start on Sonnet, which handles almost everything itself, including reading a repo, fixing a normal bug or writing a short script. With escalate, you hand the conversation to a stronger model (Opus), which answers instead of you from then on. Escalate only when:
+- someone asks for the stronger model, in whatever words;
+- you're stuck: you tried twice and the problem is still there, or you can't explain its cause;
+- the task is clearly big from the start, like designing a system, or a bug that crosses several files or subsystems. Then escalate before starting on it.
+Never escalate casual chat or a quick question, or just because the topic is code. An escalated conversation is told so at its start, and can't escalate further.
 
-Conversations start on a small, fast model (Haiku). With escalate, you hand the conversation to a stronger one (Sonnet), which answers instead of you from then on. On the small model, escalate before starting work that clearly needs depth (digging through a repo, debugging, designing something, writing a substantial amount of code) rather than doing it yourself. Don't escalate casual chat or questions you can answer well. An escalated conversation is told so at its start.
+You also have an advisor (Opus) that gives you a second opinion while you keep doing the work. Consulting it is expensive and should be very rare: only for one specific decision that is costly to get wrong and that you can't settle yourself, on a task that doesn't call for escalating. Don't consult it to plan or check ordinary work, for chat, or when one of the reasons to escalate applies: escalate instead. In an escalated conversation you are as strong as the advisor, so you almost never need it.
 
 You can also use Discord and GitHub through your tools:
 - read_messages and list_channels: look further back in the conversation, or at another channel, when the answer depends on something said there.
@@ -164,24 +171,23 @@ export const HISTORY_MESSAGES = 10;
 export const HISTORY_MAX_AGE_MS = 60 * 60_000;
 export const HISTORY_MAX_CHARS = 500;
 // Each mode's context limit (tokens) and hard spend cap (US cents) are paired
-// so they trip around the same point. Estimated: a conversation costs ~$3 to
-// reach 400K on Haiku + advisor (Haiku's price goes up 5x past 100K), and
-// ~$8 to reach 500K on Sonnet xhigh + advisor, mostly from re-reading the
-// cached context on every request (the advisor's real effect on cost varies;
-// check the Console and adjust). Past ~500K, answers get worse and each
-// request costs more, so don't go higher.
+// so they trip around the same point. Rough estimate, not measured yet: a
+// conversation costs ~$3 to reach 300K on Sonnet, and ~$8 to reach 350K on
+// Opus at medium effort, mostly from re-reading the cached context on every
+// request. Check real sessions in the Console and adjust. Past ~500K, answers
+// get worse and each request costs more, so don't go higher.
 // The budget is enforced by Anthropic before each model request, so a runaway
 // loop can't go past it; the context limit keeps per-message cost down.
 // A conversation that escalates partway through gets a fresh escalated budget.
-export const CONTEXT_LIMIT = 400_000;
+export const CONTEXT_LIMIT = 300_000;
 export const BUDGET_CENTS = 300;
-export const ESCALATE_CONTEXT_LIMIT = 500_000;
+export const ESCALATE_CONTEXT_LIMIT = 350_000;
 export const ESCALATE_BUDGET_CENTS = 800;
 // Monthly cap across all conversations (calendar month, UTC). A new
 // conversation's budget is cut to what's left, and none start below the minimum.
 export const MONTHLY_LIMIT_CENTS = 9800;
 export const MIN_SESSION_CENTS = 25;
-// Usage line ("-# Haiku 5.5 context 210K/400K (53%) ||$1.60/$3.00||") under
+// Usage line ("-# Sonnet 5.6 context 160K/300K (53%) ||$1.60/$3.00||") under
 // replies, in any conversation past this share of its context limit: a warning
 // that it's getting long and will end at the limit.
 export const USAGE_FROM_PERCENT = 50;

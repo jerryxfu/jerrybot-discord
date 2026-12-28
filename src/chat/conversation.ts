@@ -716,7 +716,7 @@ async function escalateConversation(
     const earlier = [
         "(Everything said in this conversation so far, oldest first:)",
         transcript.join("\n"),
-        ...(reason ? [`(The small model escalated because: ${reason})`] : []),
+        ...(reason ? [`(The model before you escalated because: ${reason})`] : []),
         ...(notes ? [`(Its notes for you: ${notes})`] : []),
         ...(askedBy ? [`(${askedBy} asked for the stronger model without saying anything else: pick up the latest request in the conversation and answer it properly.)`] : []),
     ].join("\n\n");
@@ -957,9 +957,10 @@ async function handleEvent(conversation: Conversation, event: SessionEvent): Pro
                 case "retries_exhausted":
                     await end(conversation, "something broke on my end");
                     return;
-                case "refusal":
-                    await conversation.channel.send("-# I can't help with that one.");
-                    break;
+            }
+            // Either field can be the only sign of a refusal.
+            if (event.stop_reason.type === "refusal" || event.stop_details?.type === "refusal") {
+                await conversation.channel.send("-# I can't help with that one.");
             }
             if (conversation.contextTokens >= conversation.contextLimit) {
                 await end(conversation, "conversation got too long");

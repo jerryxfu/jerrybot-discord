@@ -19,8 +19,8 @@ const subcommand: Subcommand = {
             monthSpentCents(),
         ]);
 
-        // 🟢 <#123> · Haiku 5.5 · 45K/400K context · ||$0.30/$3.00||
-        // 💤 <#456> · Sonnet 5.5 · asleep since 3 minutes ago, mention before 21:40 to wake it · ||$1.20/$8.00||
+        // 🟢 <#123> · Sonnet 5.6 · 45K/300K context · ||$0.30/$3.00||
+        // 💤 <#456> · Opus 5.6 · asleep since 3 minutes ago, mention before 21:40 to wake it · ||$1.20/$8.00||
         const lines = chats.map((chat, i) => {
             const cents = spent[i];
             const cost = cents == null ? "" : ` · ||${formatCents(cents)}/${formatCents(chat.budgetCents)}||`;
