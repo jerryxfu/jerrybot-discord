@@ -25,13 +25,13 @@ GITHUB_TOKEN=         # optional: TechNexus code + issues, see below
 
 ## Chat
 
-@mention the bot to start a conversation. It runs on a Claude
+@mention the bot, or reply to one of its messages (even with the ping off), to start a conversation. It runs on a Claude
 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) session, so it
 has a sandbox (it can clone public repos) and web search. After the mention it answers everyone
 in that channel until it goes to sleep: after 5 minutes with no messages, after 15 messages in a
 row that weren't for it (none answered, none mentioning it), or on `@Claude sleep`.
 
-- A sleeping conversation keeps its session for 1 hour: the next mention there wakes it up (🔁)
+- A sleeping conversation keeps its session for 1 hour: the next mention or reply there wakes it up (🔁)
   with everything said before, plus the channel messages since. After that its session is archived
   and the next mention starts fresh. Sleeping and awake sessions are saved in
   `data/chat-sessions.json`, so after a bot restart, conversations that were awake go to sleep (with
@@ -43,6 +43,7 @@ row that weren't for it (none answered, none mentioning it), or on `@Claude slee
   (`public: True` posts it for everyone; `AS_EMBED` in `src/commands/claude/help.ts` switches to plain text).
   `/claude list` posts every conversation, awake (🟢, with its context and spend) or asleep (💤, with
   until when a mention wakes it), plus this month's spend.
+- A reply that starts or wakes up a conversation also brings the message it replies to, however old.
 - Images (png, jpeg, gif, webp, up to 5 MB) and PDFs (up to 32 MB) attached to a message are passed
   to Claude so it can see them. Files Claude writes to `/mnt/session/outputs/` in its sandbox are
   attached in the channel after its turn (up to 10 MB each).
@@ -120,6 +121,7 @@ with the full transcript and its cost.
 6. **Register commands.** `pnpm deploy_l` (this server) or `pnpm deploy_g` (everywhere).
 7. **Test locally.** `pm2 stop jerrybot-discord` so the server copy doesn't answer too, then `pnpm dev`:
    - `@Claude hey` → ✅, typing, a reply. A follow-up without the mention should still get answered.
+   - `/claude stop`, then reply to an old Claude message with the ping off → ✅, and it knows which message you mean.
    - `@Claude escalate ...` in another channel → 🔥, and Opus 5.6 answering (check the Console).
    - `@Claude escalate ...` in a running Sonnet conversation → 🔥, `-# ✅ Switched to Opus 5.6`, and
      an answer that knows what was said before.

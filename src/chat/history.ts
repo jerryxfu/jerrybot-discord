@@ -94,3 +94,16 @@ export function withHistory(
     if (history.length === 0) return text;
     return `${header}\n${history.join("\n")}\n\n${text}`;
 }
+
+/**
+ * Prefixes a message that starts or wakes up a conversation with the one it
+ * replies to, which can be older than the history. Left out if `text` already
+ * has it in full, or if it's gone.
+ */
+export async function withRepliedTo(message: Message<true>, text: string): Promise<string> {
+    if (message.reference?.type !== MessageReferenceType.Default) return text;
+    const target = await message.fetchReference().catch(() => null);
+    if (!target) return text;
+    const formatted = formatMessage(target);
+    return text.includes(formatted) ? text : `(The message being replied to:)\n${formatted}\n\n${text}`;
+}

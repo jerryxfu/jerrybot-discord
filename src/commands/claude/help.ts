@@ -22,11 +22,11 @@ interface Guide {
 function guide(name: string, mention: string): Guide {
     return {
         title: `Talking to ${name}`,
-        intro: `Mention ${mention} to start a conversation in this channel. It follows the whole channel and answers what's meant for it.`,
+        intro: `Mention ${mention}, or reply to one of its messages, to start a conversation in this channel. It follows the whole channel and answers what's meant for it.`,
         sleep: [
             `**Sleeps** after ${duration(IDLE_MS)} without messages, after ${UNANSWERED_BEFORE_SLEEP} messages in a row ` +
             "that weren't for it, or when told to",
-            `**Wakes up** with everything from before if you mention it within ${duration(RESUME_WINDOW_MS)}; ` +
+            `**Wakes up** with everything from before if you mention or reply to it within ${duration(RESUME_WINDOW_MS)}; ` +
             "after that, it starts fresh",
         ],
         keywordsHint: `Right after the mention, like \`@${name} thread escalate ...\``,

@@ -38,7 +38,7 @@ import {
     USAGE_FROM_PERCENT,
 } from "./config.js";
 import {formatCents, formatTokens, modelName, sleepMessage, turnFooter} from "./footers.js";
-import {attachmentsIn, formatMessage, formatTime, recentMessages, withHistory} from "./history.js";
+import {attachmentsIn, formatMessage, formatTime, recentMessages, withHistory, withRepliedTo} from "./history.js";
 import {parseKeywords, threadName} from "./keywords.js";
 import {monthSpentCents, sessionBudget, spentCents} from "./spend.js";
 import {deleteStored, getStored, putStored, type StoredSession, storedSessions} from "./store.js";
@@ -47,7 +47,7 @@ import {runTool, type ToolResult} from "./tools.js";
 /**
  * Chat with the Managed Agents session behind the bot.
  *
- * An @mention starts a conversation in that channel: a fresh session with its
+ * An @mention, or a reply to one of its messages, starts a conversation in that channel: a fresh session with its
  * own sandbox. From then on every message in the channel is relayed to it
  * until it goes to sleep: nobody said anything for IDLE_MS, it let
  * UNANSWERED_BEFORE_SLEEP messages in a row go by, or someone told it to. A
@@ -140,7 +140,8 @@ export async function handleChatMessage(message: Message): Promise<void> {
     if (message.author.bot || !message.inGuild() || !CHAT_GUILDS.includes(message.guildId)) return;
 
     const botId = message.client.user.id;
-    const mentioned = message.mentions.users.has(botId);
+    // Replying to one of its messages counts as a mention, even with the ping turned off.
+    const mentioned = message.mentions.users.has(botId) || message.mentions.repliedUser?.id === botId;
     const keywords = parseKeywords(message.content);
     // "@Claude thread ..." forks into a new thread off this message, with its
     // own conversation, even if the channel already has one going. Threads
@@ -238,10 +239,11 @@ export async function handleChatMessage(message: Message): Promise<void> {
     let text = formatMessage(message);
     if (fresh) {
         await react(message, escalate ? "🔥" : "✅");
-        text = withHistory(await recentMessages(message), text);
+        text = await withRepliedTo(message, withHistory(await recentMessages(message), text));
     } else if (sleptAt !== null) {
         await react(message, "🔁");
         text = withHistory(await recentMessages(message, sleptAt), text, "(Messages since you went to sleep, oldest first:)");
+        text = await withRepliedTo(message, text);
     }
     if (switchNow) {
         await react(message, "🔥");
